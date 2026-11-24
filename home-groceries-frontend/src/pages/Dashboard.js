@@ -4,6 +4,7 @@ import { signOut, deleteUser, fetchAuthSession } from "aws-amplify/auth";
 import axios from "axios";
 import styles from "../styles";
 import { getCurrentUser } from "aws-amplify/auth";
+import { API_URL } from "../config";
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -100,7 +101,7 @@ const [showEditModal, setShowEditModal] = useState(false);
 
     const tokenFetch = async () => {
         try {
-            const res = await axios.get("http://localhost:8080/purchase/filter?RANGE=LAST_MONTH", {
+            const res = await axios.get(`${API_URL}/purchase/filter?RANGE=LAST_MONTH`, {
                 headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
             });
             setHasFiltered(false);
@@ -113,8 +114,7 @@ const [showEditModal, setShowEditModal] = useState(false);
 
     const fetchFiltered = async () => {
         const token =          await getToken();
-
-        let url = "http://localhost:8080/purchase/filter?";
+        let url = `${API_URL}/purchase/filter?`;
         if (product) url += `product=${product}&`;
         if (range) url += `range=${range}&`;
         if (fromDate && toDate) url += `fromDate=${fromDate}&toDate=${toDate}&`;
@@ -163,7 +163,7 @@ const [showEditModal, setShowEditModal] = useState(false);
     const fetchPurchases = async () => {
         try {
             const token = await getToken();
-            const res = await axios.get("http://localhost:8080/purchase/fetchAll", {
+            const res = await axios.get(`${API_URL}/purchase/fetchAll`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             setPurchases(res.data);
@@ -177,7 +177,7 @@ const updatePurchase = async () => {
 
 
         await axios.put(
-            `http://localhost:8080/purchase/update`,
+            `${API_URL}/purchase/update`,
             selectedPurchase,
             { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -201,7 +201,7 @@ const addPurchase = async () => {
         try {
             const token = await getToken();
             await axios.post(
-                "http://localhost:8080/purchase/add",
+                `${API_URL}/purchase/add`,
                 { productName, purchaseDate, vendor, cost, quantity, paymentMode, purchasedBy },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
