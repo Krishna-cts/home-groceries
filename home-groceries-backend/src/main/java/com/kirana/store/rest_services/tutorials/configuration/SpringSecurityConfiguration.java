@@ -25,7 +25,7 @@ import java.util.stream.Stream;
 public class SpringSecurityConfiguration {
 
 
-    @Value("$app.cors.allowed-origins}")
+    @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
 
     @Bean
@@ -85,7 +85,7 @@ public class SpringSecurityConfiguration {
                 new org.springframework.web.cors.CorsConfiguration();
 
         config.setAllowedOrigins(allowedOrigins);
-
+System.out.println("Allowed "+allowedOrigins);
         config.setAllowedMethods(
                 java.util.List.of(
                         "GET",
