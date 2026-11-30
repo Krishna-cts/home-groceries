@@ -4,6 +4,7 @@ import { signOut, deleteUser, fetchAuthSession } from "aws-amplify/auth";
 import axios from "axios";
 import styles from "../styles";
 import { getCurrentUser } from "aws-amplify/auth";
+import { API_URL } from "../config";
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -100,7 +101,7 @@ const [showEditModal, setShowEditModal] = useState(false);
 
     const tokenFetch = async () => {
         try {
-            const res = await axios.get("http://localhost:8080/purchase/filter?RANGE=LAST_MONTH", {
+            const res = await axios.get(`${API_URL}/purchase/filter?RANGE=LAST_MONTH`, {
                 headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
             });
             setHasFiltered(false);
@@ -113,8 +114,7 @@ const [showEditModal, setShowEditModal] = useState(false);
 
     const fetchFiltered = async () => {
         const token =          await getToken();
-
-        let url = "http://localhost:8080/purchase/filter?";
+        let url = `${API_URL}/purchase/filter?`;
         if (product) url += `product=${product}&`;
         if (range) url += `range=${range}&`;
         if (fromDate && toDate) url += `fromDate=${fromDate}&toDate=${toDate}&`;
@@ -163,7 +163,7 @@ const [showEditModal, setShowEditModal] = useState(false);
     const fetchPurchases = async () => {
         try {
             const token = await getToken();
-            const res = await axios.get("http://localhost:8080/purchase/fetchAll", {
+            const res = await axios.get(`${API_URL}/purchase/fetchAll`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             setPurchases(res.data);
@@ -171,8 +171,27 @@ const [showEditModal, setShowEditModal] = useState(false);
             console.error(error);
         }
     };
+const updatePurchase = async () => {
+    try {
+        const token = await getToken(); 
 
-    const addPurchase = async () => {
+
+        await axios.put(
+            `${API_URL}/purchase/update`,
+            selectedPurchase,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        alert("✅ Purchase updated successfully");
+        setShowEditModal(false);
+        fetchPurchases();
+    } catch (error) {
+        console.error("Error Response:", error.response);
+        console.error("Error Data:", error.response?.data);
+        alert(error.response?.data || "❌ Failed to update purchase");
+    }
+};
+
+const addPurchase = async () => {
 
          purchasedBy =
     purchasedBy.trim() === ""
@@ -182,7 +201,7 @@ const [showEditModal, setShowEditModal] = useState(false);
         try {
             const token = await getToken();
             await axios.post(
-                "http://localhost:8080/purchase/add",
+                `${API_URL}/purchase/add`,
                 { productName, purchaseDate, vendor, cost, quantity, paymentMode, purchasedBy },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
@@ -276,6 +295,9 @@ console.error("Error Data:", error.response?.data);
                 <tr>
 
                     {editMode && <th>Select</th>}
+                    <th style={getHeaderStyle("purchaseId")} onClick={() => handleSort("purchaseId")}>
+                        Purchase Id {sortField === "purchaseId" ? (sortOrder === "asc" ? "▲" : "▼") : ""}
+                    </th>
                     <th style={getHeaderStyle("productName")} onClick={() => handleSort("productName")}>
                         Product {sortField === "productName" ? (sortOrder === "asc" ? "▲" : "▼") : ""}
                     </th>
@@ -297,7 +319,9 @@ console.error("Error Data:", error.response?.data);
                     <th style={getHeaderStyle("purchasedBy")} onClick={() => handleSort("purchasedBy")}>
                         Purchased By {sortField === "purchasedBy" ? (sortOrder === "asc" ? "▲" : "▼") : ""}
                     </th>
+                     {editMode && (
 <th>Action</th>
+                     )}
 
                 </tr>
             </thead>
@@ -314,6 +338,7 @@ console.error("Error Data:", error.response?.data);
                                 <input type="checkbox" checked={selectedRows.includes(p)} onChange={() => handleRowSelection(p)} />
                             </td>
                         )} 
+                        <td>{p.purchaseId}</td>
                         <td>{p.productName}</td>
                         <td>{p.purchaseDate ? new Date(p.purchaseDate).toLocaleDateString() : ""}</td>
                         <td>₹{p.cost}</td>
@@ -321,7 +346,9 @@ console.error("Error Data:", error.response?.data);
                         <td>{p.vendor}</td>
                         <td>{p.paymentMode}</td>
                         <td>{p.purchasedBy}</td>
+                        {editMode && (
                         <td>
+                            
     <button
         onClick={() => {
             setSelectedPurchase({ ...p });
@@ -330,7 +357,9 @@ console.error("Error Data:", error.response?.data);
     >
         Edit
     </button>
-</td>
+    
+</td>)
+}
                     </tr>
                 ))}
             </tbody>
@@ -440,7 +469,12 @@ console.error("Error Data:", error.response?.data);
             <button
                 onClick={() => setShowEditModal(false)}
             >
-                Close
+                Cancel
+            </button>
+             <button
+                onClick={updatePurchase}
+            >
+                Submit
             </button>
         </div>
     )

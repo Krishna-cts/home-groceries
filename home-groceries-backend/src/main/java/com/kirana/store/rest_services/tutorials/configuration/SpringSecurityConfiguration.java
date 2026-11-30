@@ -1,5 +1,6 @@
 package com.kirana.store.rest_services.tutorials.configuration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
@@ -15,12 +16,17 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfigurationSource;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Configuration
 @EnableMethodSecurity
 public class SpringSecurityConfiguration {
+
+
+    @Value("${app.cors.allowed-origins}")
+    private List<String> allowedOrigins;
 
     @Bean
     public SecurityFilterChain rs(HttpSecurity http) throws Exception {
@@ -78,10 +84,8 @@ public class SpringSecurityConfiguration {
         org.springframework.web.cors.CorsConfiguration config =
                 new org.springframework.web.cors.CorsConfiguration();
 
-        config.setAllowedOrigins(
-                java.util.List.of("http://localhost:3000")
-        );
-
+        config.setAllowedOrigins(allowedOrigins);
+System.out.println("Allowed "+allowedOrigins);
         config.setAllowedMethods(
                 java.util.List.of(
                         "GET",
