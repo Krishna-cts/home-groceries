@@ -27,7 +27,7 @@ jobs:
           cache-dependency-path: home-groceries-backend/pom.xml
 
       - name: Build Spring Boot JAR
-        run: chmod +x mvn && ./mvn clean package -DskipTests
+        run: mvn clean package -DskipTests
 
       - name: Rename JAR for deployment
         run: mv $(ls target/*.jar | grep -v '\.original$' | head -n 1) target/groceries-app.jar
