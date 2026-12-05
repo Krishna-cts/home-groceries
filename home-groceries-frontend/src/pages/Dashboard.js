@@ -166,8 +166,13 @@ const [showEditModal, setShowEditModal] = useState(false);
             const res = await axios.get(`${API_URL}/purchase/fetchAll`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
-            setPurchases(res.data);
-        } catch (error) {
+setPurchases(
+    [...res.data].sort(
+        (a, b) =>
+            new Date(b.purchaseDate) -
+            new Date(a.purchaseDate)
+    )
+);        } catch (error) {
             console.error(error);
         }
     };
@@ -236,9 +241,13 @@ console.error("Error Data:", error.response?.data);
             navigate("/");
         }
     }, [navigate]);
+    
+    const isMobile = window.innerWidth < 768;
 
     return (
+        
     <div>
+        <h3>{isMobile ? "Mobile" : "Desktop"}</h3>
         <div style={styles.topBar}>
       <h2>Purchase Dashboard</h2>
       <div>
@@ -290,9 +299,78 @@ console.error("Error Data:", error.response?.data);
         purchases.length === 0 ? (
             <p>No purchases yet</p>
         ) : (
-        <table>
-            <thead>
-                <tr>
+            <>
+            
+             {
+    isMobile &&
+    purchases.map((p) => (
+        <div
+            key={p.purchaseId}
+           style={{
+    background: "#ffffff",
+    width: "100%",
+    padding: "16px",
+    marginBottom: "12px",
+    borderRadius: "12px",
+    boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+    border: "1px solid #e5e7eb",
+    boxSizing: "border-box"
+}}
+        >
+<h3
+    style={{
+        margin: "0 0 10px 0",
+        color: "#232F3E"
+    }}
+>
+    {p.productName}
+</h3>
+
+
+
+<p
+    style={{
+        color: "#666",
+        fontSize: "14px",
+        marginBottom: "10px"
+    }}
+>
+    Purchased on:{" "}
+    {p.purchaseDate
+        ? new Date(p.purchaseDate).toLocaleDateString()
+        : "N/A"}
+</p>
+
+
+         <p
+    style={{
+        fontSize: "22px",
+        fontWeight: "bold",
+        color: "#B12704",
+        margin: "10px 0"
+    }}
+>
+    ₹{p.cost}
+</p>
+
+            <p>Quantity: {p.quantity}</p>
+
+            <p>Vendor: {p.vendor}</p>
+
+            <p>Payment: {p.paymentMode}</p>
+
+            <p>Purchased By: {p.purchasedBy}</p>
+
+            <button>Edit</button>
+        </div>
+    ))
+}
+
+{!isMobile && (
+    <table>
+       
+        <thead>
+            <tr>
 
                     {editMode && <th>Select</th>}
                     <th style={getHeaderStyle("purchaseId")} onClick={() => handleSort("purchaseId")}>
@@ -301,8 +379,8 @@ console.error("Error Data:", error.response?.data);
                     <th style={getHeaderStyle("productName")} onClick={() => handleSort("productName")}>
                         Product {sortField === "productName" ? (sortOrder === "asc" ? "▲" : "▼") : ""}
                     </th>
-                    <th style={getHeaderStyle("date")} onClick={() => handleSort("date")}>
-                        Date {sortField === "date" ? (sortOrder === "asc" ? "▲" : "▼") : ""}
+                    <th style={getHeaderStyle("purchaseDate")} onClick={() => handleSort("purchaseDate")}>
+                        Date {sortField === "purchaseDate" ? (sortOrder === "asc" ? "▲" : "▼") : ""}
                     </th>
                     <th style={getHeaderStyle("cost")} onClick={() => handleSort("cost")}>
                         Cost {sortField === "cost" ? (sortOrder === "asc" ? "▲" : "▼") : ""}
@@ -364,8 +442,10 @@ console.error("Error Data:", error.response?.data);
                 ))}
             </tbody>
 </table>
-
 )}
+</>
+)
+}
 
 {
     showEditModal && (
