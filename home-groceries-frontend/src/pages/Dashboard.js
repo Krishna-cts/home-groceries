@@ -258,19 +258,40 @@ console.error("Error Data:", error.response?.data);
     <div style={styles.container}>
         
       <h3>Add Purchase</h3>
-      <input style={styles.input} placeholder="Product Name" value={productName} onChange={(e) => setProductName(e.target.value)} />
+      <div
+    style={{
+        display: "grid",
+        gridTemplateColumns: isMobile
+            ? "1fr"
+            : "1fr 1fr",
+        gap: "12px",
+        marginBottom: "16px"
+    }}
+>
+<input style={styles.input} placeholder="Product Name" value={productName} onChange={(e) => setProductName(e.target.value)} />
       <input style={styles.input} type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} />
       <input style={styles.input} placeholder="Vendor" value={vendor} onChange={(e) => setVendor(e.target.value)} />
       <input style={styles.input} placeholder="Cost" value={cost} onChange={(e) => setCost(e.target.value)} />
       <input style={styles.input} placeholder="Quantity" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
       <input style={styles.input} placeholder="Payment Mode" value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} />
       <input style={styles.input} placeholder="Purchased By" value={purchasedBy} onChange={(e) => setPurchasedBy(e.target.value)} />
+</div>
+      
       <button onClick={addPurchase}>Add Purchase</button>
 
       <h3>Purchase List</h3>
       { cheapest && <div style={{ marginTop: "10px", fontWeight: "bold" }}>Total Spend (Last Month): ₹{totalSpend}</div> }
 
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", marginBottom: "15px" }}>
+   <div
+    style={{
+        display: "grid",
+        gridTemplateColumns: isMobile
+            ? "1fr"
+            : "repeat(auto-fit, minmax(180px, 1fr))",
+        gap: "12px",
+        marginBottom: "20px"
+    }}
+>
         <input placeholder="Search Product" value={product} onChange={(e) => setProduct(e.target.value)} />
         <select value={range} onChange={(e) => setRange(e.target.value)}>
             <option value="">Custom</option>
@@ -317,29 +338,48 @@ console.error("Error Data:", error.response?.data);
     boxSizing: "border-box"
 }}
         >
-<h3
+<div
     style={{
-        margin: "0 0 10px 0",
-        color: "#232F3E"
-    }}
->
-    {p.productName}
-</h3>
-
-
-
-<p
-    style={{
-        color: "#666",
-        fontSize: "14px",
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "flex-start",
         marginBottom: "10px"
     }}
 >
-    Purchased on:{" "}
-    {p.purchaseDate
-        ? new Date(p.purchaseDate).toLocaleDateString()
-        : "N/A"}
-</p>
+    <div>
+        <h3
+            style={{
+                margin: 0,
+                color: "#232F3E"
+            }}
+        >
+            {p.productName}
+        </h3>
+
+        <div
+            style={{
+                color: "#666",
+                fontSize: "12px",
+                marginTop: "4px"
+            }}
+        >
+            {p.purchaseDate
+                ? new Date(p.purchaseDate).toLocaleDateString()
+                : "N/A"}
+        </div>
+    </div>
+
+    <div
+        style={{
+            background: "#f3f4f6",
+            padding: "4px 8px",
+            borderRadius: "999px",
+            fontSize: "12px"
+        }}
+    >
+        #{p.purchaseId}
+    </div>
+</div>
 
 
          <p
@@ -352,16 +392,62 @@ console.error("Error Data:", error.response?.data);
 >
     ₹{p.cost}
 </p>
+<hr
+    style={{
+        border: "none",
+        borderTop: "1px solid #e5e7eb",
+        margin: "12px 0"
+    }}
+/>
+        <div
+    style={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        gap: "8px",
+        marginTop: "12px",
+        fontSize: "14px"
+    }}
+>
+    <div>
+        <strong>Qty</strong>
+        <br />
+        {p.quantity}
+    </div>
 
-            <p>Quantity: {p.quantity}</p>
+    <div>
+        <strong>Vendor</strong>
+        <br />
+        {p.vendor}
+    </div>
 
-            <p>Vendor: {p.vendor}</p>
+    <div>
+        <strong>Payment</strong>
+        <br />
+        {p.paymentMode}
+    </div>
 
-            <p>Payment: {p.paymentMode}</p>
-
-            <p>Purchased By: {p.purchasedBy}</p>
-
-            <button>Edit</button>
+    <div>
+        <strong>Purchased By</strong>
+        <br />
+        {p.purchasedBy}
+    </div>
+</div>
+            <div
+    style={{
+        display: "flex",
+        justifyContent: "flex-end",
+        marginTop: "16px"
+    }}
+>
+    <button
+        onClick={() => {
+            setSelectedPurchase({ ...p });
+            setShowEditModal(true);
+        }}
+    >
+        Edit
+    </button>
+</div>
         </div>
     ))
 }
@@ -450,15 +536,35 @@ console.error("Error Data:", error.response?.data);
 {
     showEditModal && (
         <div
-    style={{
-    width: "100%",
-    padding: "10px",
-    borderRadius: "6px",
-    border: "1px solid #ccc",
-    marginTop: "5px"
+   style={{
+    position: "fixed",
+    top: 0,
+    right: 0,
+    width: "400px",
+    height: "100vh",
+    backgroundColor: "#ffffff",
+    boxShadow: "-4px 0 15px rgba(0,0,0,0.15)",
+    padding: "20px",
+    overflowY: "auto",
+    zIndex: 1000
 }}
 >
-            <h3>Edit Purchase</h3>
+          <div
+    style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: "20px"
+    }}
+>
+    <h3>Edit Purchase</h3>
+
+    <button
+        onClick={() => setShowEditModal(false)}
+    >
+        ✕
+    </button>
+</div>
 
           <div style={{ marginBottom: "15px" }}>
     <label>Product Name</label>
@@ -546,12 +652,8 @@ console.error("Error Data:", error.response?.data);
 <br/>
 
 
-            <button
-                onClick={() => setShowEditModal(false)}
-            >
-                Cancel
-            </button>
-             <button
+            
+             <button alignItems="center"
                 onClick={updatePurchase}
             >
                 Submit
