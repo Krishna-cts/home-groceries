@@ -122,6 +122,14 @@ public class PurchaseController {
 
         return result;
     }
+    @DeleteMapping("/purchase/{purchaseId}")
+    public ResponseEntity<Void> deletePurchase(
+            @PathVariable Integer purchaseId) {
+
+        purchaseRepository.deleteById(purchaseId);
+
+        return ResponseEntity.noContent().build();
+    }
 
     @PutMapping("/purchase/update")
     public ResponseEntity<Object> updateAPurchase(

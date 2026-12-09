@@ -77,6 +77,20 @@ const [showEditModal, setShowEditModal] = useState(false);
             setSelectedRows([]);
         }
     };
+    const deleteRow = async (purchaseId) => {
+          try {
+            const token = await getToken();
+            const res = await axios.delete(`${API_URL}/purchase/${purchaseId}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+alert("✅ Purchase " + purchaseId + " deleted successfully");
+fetchPurchases();
+        } catch (error) {
+        console.error("Error Response:", error.response);
+        console.error("Error Data:", error.response?.data);
+        alert(error.response?.data || "❌ Failed to update purchase"+purchaseId);
+    }
+    } 
 
     const handleRowSelection = (purchaseId) => {
         if (selectedRows.includes(purchaseId)) {
@@ -312,9 +326,12 @@ console.error("Error Data:", error.response?.data);
         <button onClick={handleReset}>Reset</button>
         <button onClick={fetchPurchases}>Refresh</button>
         <button onClick={toggleEditMode}>{editMode ? "Done" : "Edit"}</button>
-        {editMode && <button onClick={handleDeleteSelected}>Delete Selected</button>}
+       
         </div>
     </div>
+
+
+    
 
     {
         purchases.length === 0 ? (
@@ -447,6 +464,12 @@ console.error("Error Data:", error.response?.data);
     >
         Edit
     </button>
+    <button
+    onClick={() => deleteRow(p.purchaseId)}
+    style={{ marginLeft: "8px", backgroundColor: "#f87171", color: "white" }}
+>
+    Delete
+</button>
 </div>
         </div>
     ))
@@ -458,7 +481,7 @@ console.error("Error Data:", error.response?.data);
         <thead>
             <tr>
 
-                    {editMode && <th>Select</th>}
+                   
                     <th style={getHeaderStyle("purchaseId")} onClick={() => handleSort("purchaseId")}>
                         Purchase Id {sortField === "purchaseId" ? (sortOrder === "asc" ? "▲" : "▼") : ""}
                     </th>
@@ -497,11 +520,7 @@ console.error("Error Data:", error.response?.data);
                         onMouseEnter={(e) => e.currentTarget.style.background = "#f5f7fa"}
                         onMouseLeave={(e) => e.currentTarget.style.background = "white"}
                     >
-                         {editMode && (
-                            <td>
-                                <input type="checkbox" checked={selectedRows.includes(p)} onChange={() => handleRowSelection(p)} />
-                            </td>
-                        )} 
+                          
                         <td>{p.purchaseId}</td>
                         <td>{p.productName}</td>
                         <td>{p.purchaseDate ? new Date(p.purchaseDate).toLocaleDateString() : ""}</td>
@@ -522,7 +541,22 @@ console.error("Error Data:", error.response?.data);
         Edit
     </button>
     
-</td>)
+</td>
+)
+}
+{editMode && (
+                        <td>
+                            
+    <button
+        onClick={() => {
+            deleteRow(p.purchaseId);
+        }}
+    >
+        Delete
+    </button>
+    
+</td>
+)
 }
                     </tr>
                 ))}
